@@ -1,0 +1,102 @@
+openapi: 3.0.0
+info:
+  title: IDMA API
+  version: 1.0.0
+  description: >
+    API para consultar vehículos y su información IDMA. La respuesta incluye
+    metadatos de paginación en `meta` y los registros en `datos`.
+
+servers:
+  - url: https://a7d4c2e9b8f1d3e0-psdev.adb.us-ashburn-1.oraclecloudapps.com/ords/ps_dev/v1/idma
+    description: Sandbox de Desarrollo/Prueba
+
+tags:
+  - name: Vehículos
+    description: Endpoints de consulta de vehículos
+
+paths:
+  /vehiculos:
+    get:
+      tags: [Vehículos]
+      summary: Lista de vehículos
+      description: Consulta de vehículos con información técnica de la base de datos IDMA.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: brand
+          in: query
+          schema:
+            type: string
+          description: Marca (por ejemplo, ACURA)
+        - name: model
+          in: query
+          schema:
+            type: string
+          description: Modelo (por ejemplo, ILX)
+        - name: version
+          in: query
+          schema:
+            type: string
+          description: Versión/trim (por ejemplo, STANDARD)
+        - name: year
+          in: query
+          schema:
+            type: integer
+            format: int32
+          description: Año del vehículo (por ejemplo, 2000)
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Registros por página
+
+  /vehiculos/nuevos:
+    get:
+      tags: [Vehículos]
+      summary: Lista de vehículos nuevos
+      description: Consulta de vehículos adicionados recientemente a la base de datos IDMA.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Registros por página
+
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://a7d4c2e9b8f1d3e0-psdev.adb.us-ashburn-1.oraclecloudapps.com/ords/ps_dev/oauth/token
+          scopes:
+            api.read: Acceso de lectura a los recursos de la API
+
+security:
+  - OAuth2: []

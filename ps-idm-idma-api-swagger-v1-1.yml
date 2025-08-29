@@ -1,0 +1,360 @@
+openapi: 3.0.0
+info:
+  title: IDMA API
+  version: 1.1.0
+  description: >
+    API para consultar vehículos y su información IDMA. La respuesta incluye
+    metadatos de paginación en `meta` y los registros en `datos`.
+
+servers:
+  - url: https://g5b63f5efcfed40-psdev.adb.us-ashburn-1.oraclecloudapps.com/ords/ps_dev/v1/idma
+    description: Sandbox de Desarrollo/Prueba
+
+tags:
+  - name: Vehículos
+    description: Endpoints de consulta de vehículos
+
+paths:
+  /vehiculos:
+    get:
+      tags: [Vehículos]
+      summary: Lista de vehículos
+      description: Consulta de vehículos con información técnica de la base de datos IDMA.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: brand
+          in: query
+          schema:
+            type: string
+          description: Marca (por ejemplo, ACURA)
+        - name: model
+          in: query
+          schema:
+            type: string
+          description: Modelo (por ejemplo, ILX)
+        - name: version
+          in: query
+          schema:
+            type: string
+          description: Versión/trim (por ejemplo, STANDARD)
+        - name: year
+          in: query
+          schema:
+            type: integer
+            format: int32
+          description: Año del vehículo (por ejemplo, 2000)
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Resultado satisfactorio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehiculosResponse'
+              examples:
+                ejemplo:
+                  value:
+                    meta:
+                      totalRegistros: 1
+                      limit: 1000
+                      page: 1
+                      registrosRestantes: 0
+                      paginasRestantes: 0
+                    datos:
+                      - codrecord: "001001012000"
+                        brand: "ACURA"
+                        model: "ILX"
+                        version: "STANDARD"
+                        year: 2000
+                        idmaUS: 3400
+                        tipo: "AUTOMÓVIL"
+                        cilindrada: "6"
+                        nroPasajeros: 4
+                        tonelada_: "N/A"
+                        tonelada: "1.34"
+        '400':
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                pageInvalido:
+                  value:
+                    errores:
+                      - codigo: "20003"
+                        mensaje: "El parámetro \"page\" debe ser mayor o igual a 1."
+        '401':
+          description: No autorizado (token ausente o inválido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                noAutorizado:
+                  value:
+                    errores:
+                      - codigo: "40100"
+                        mensaje: "Token inválido o ausente."
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                errorInterno:
+                  value:
+                    errores:
+                      - codigo: "50000"
+                        mensaje: "Ha ocurrido un error inesperado."
+
+  /vehiculos/nuevos:
+    get:
+      tags: [Vehículos]
+      summary: Lista de vehículos nuevos
+      description: Consulta de vehículos adicionados recientemente a la base de datos IDMA.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 1000
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Resultado satisfactorio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehiculosNuevosResponse'
+              examples:
+                ejemplo:
+                  value:
+                    meta:
+                      totalRegistros: 1
+                      limit: 1000
+                      page: 1
+                      registrosRestantes: 0
+                      paginasRestantes: 0
+                    datos:
+                      - codrecordBrand: "27200101"
+                        brand: "AVATR"
+                        model: "11"
+                        version: "EV"
+                        tipo: "JEEPETA"
+                        cilindrada: "N/A"
+                        nroPasajeros: 5
+                        tonelada_: "N/A"
+                        tonelada: "2.7"
+        '400':
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado (token ausente o inválido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://g5b63f5efcfed40-psdev.adb.us-ashburn-1.oraclecloudapps.com/ords/ps_dev/oauth/token
+          scopes:
+            api.read: Acceso de lectura a los recursos de la API
+
+  schemas:
+    Meta:
+      type: object
+      additionalProperties: false
+      properties:
+        totalRegistros:
+          type: integer
+          format: int32
+          description: Total de registros disponibles
+        limit:
+          type: integer
+          format: int32
+          description: Límite aplicado a la consulta
+        page:
+          type: integer
+          format: int32
+          description: Página actual
+        registrosRestantes:
+          type: integer
+          format: int32
+          description: Registros aún no devueltos
+        paginasRestantes:
+          type: integer
+          format: int32
+          description: Páginas aún no devueltas
+      required: [totalRegistros, limit, page, registrosRestantes, paginasRestantes]
+
+    Vehiculo:
+      type: object
+      additionalProperties: false
+      properties:
+        codrecord:
+          type: string
+          description: Identificador del registro
+        brand:
+          type: string
+          description: Marca
+        model:
+          type: string
+          description: Modelo
+        version:
+          type: string
+          description: Versión/trim
+        year:
+          type: integer
+          format: int32
+          description: Año
+        idmaUS:
+          type: number
+          description: Valor IDMA (unidades US)
+        tipo:
+          type: string
+          description: Tipo de vehículo
+        cilindrada:
+          type: string
+          description: 'Cilindrada (texto, puede contener "N/A")'
+        nroPasajeros:
+          type: integer
+          format: int32
+          description: Número de pasajeros
+        tonelada_:
+          type: string
+          description: 'Campo textual (puede contener "N/A")'
+        tonelada:
+          type: string
+          description: Valor en toneladas en formato texto
+      required: [codrecord, brand, model, version, year, idmaUS, tipo, cilindrada, nroPasajeros, tonelada_, tonelada]
+
+    VehiculoNuevo:
+      type: object
+      additionalProperties: false
+      properties:
+        codrecordBrand:
+          type: string
+          description: Identificador compuesto de codrecord + brand
+        brand:
+          type: string
+          description: Marca
+        model:
+          type: string
+          description: Modelo
+        version:
+          type: string
+          description: Versión/trim
+        tipo:
+          type: string
+          description: Tipo de vehículo
+        cilindrada:
+          type: string
+          description: 'Cilindrada (texto, puede contener "N/A")'
+        nroPasajeros:
+          type: integer
+          format: int32
+          description: Número de pasajeros
+        tonelada_:
+          type: string
+          description: 'Campo textual (puede contener "N/A")'
+        tonelada:
+          type: string
+          description: Valor en toneladas en formato texto
+      required: [codrecordBrand, brand, model, version, tipo, cilindrada, nroPasajeros, tonelada_, tonelada]
+
+    VehiculosResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vehiculo'
+      required: [meta, datos]
+
+    VehiculosNuevosResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        datos:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehiculoNuevo'
+      required: [meta, datos]
+
+    ErrorItem:
+      type: object
+      additionalProperties: false
+      properties:
+        codigo:
+          type: string
+          description: Código de error específico de la API
+          example: "40000"
+        mensaje:
+          type: string
+          description: Descripción del error
+          example: El parámetro no es valido.
+      required: [codigo, mensaje]
+
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        errores:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorItem'
+      required: [errores]
+
+security:
+  - OAuth2: []
