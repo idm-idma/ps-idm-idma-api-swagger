@@ -1,0 +1,823 @@
+openapi: 3.0.0
+info:
+  title: IDMA API
+  version: 1.2.0
+  description: >
+    API para consultar vehículos y su información IDMA. La respuesta incluye
+    metadatos de paginación en `meta` y los registros en `datos`.
+
+servers:
+  - url: https://g5b63f5efcfed40-psdev.adb.us-ashburn-1.oraclecloudapps.com/ords/ps_dev/v1/idma
+    description: Sandbox de Desarrollo/Prueba
+
+tags:
+  - name: Vehicles
+    description: Endpoints de consulta de vehículos
+
+paths:
+  /vehicles:
+    get:
+      tags: [Vehicles]
+      summary: Lista de vehículos
+      description: Consulta de vehículos con información técnica de la base de datos IDMA.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: brand-code
+          in: query
+          schema:
+            type: string
+          description: Codigo de Marca (por ejemplo, 001)
+        - name: model-code
+          in: query
+          schema:
+            type: string
+          description: Codigo de Modelo (por ejemplo, 001)
+        - name: version-code
+          in: query
+          schema:
+            type: string
+          description: Codigo de Versión/trim (por ejemplo, 01)
+        - name: year
+          in: query
+          schema:
+            type: integer
+            format: int32
+          description: Año del vehículo (por ejemplo, 2000)
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Resultado satisfactorio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehiclesResponse'
+              examples:
+                ejemplo:
+                  value:
+                    meta:
+                      page: 1
+                      limit: 500
+                      totalRecords: 1
+                      remainingRecords: 0
+                      remainingPages: 0
+                    data:
+                      - code: "001001012000"
+                        brand: "ACURA"
+                        model: "ILX"
+                        version: "STANDARD"
+                        year: 2000
+                        idma: 3400
+                        type: "AUTOMÓVIL"
+                        engine: "6"
+                        passengers: 4
+                        loadCapacity_: "N/A"
+                        loadCapacity: "1.34"
+        '400':
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                pageInvalido:
+                  value:
+                    errors:
+                      - code: "20003"
+                        message: "El parámetro \"page\" debe ser mayor o igual a 1."
+        '401':
+          description: No autorizado (token ausente o inválido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                noAutorizado:
+                  value:
+                    errors:
+                      - code: "40100"
+                        message: "Token inválido o ausente."
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                errorInterno:
+                  value:
+                    errors:
+                      - code: "50000"
+                        message: "Ha ocurrido un error inesperado."
+
+  /vehicles/{vehicle-code}:
+    get:
+      tags: [Vehicles]
+      summary: Obtiene los datos del vehiculo.
+      description: Retornar los datos del vehiculo.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: vehicle-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código de vehiculo
+        - name: brand-code
+          in: query
+          schema:
+            type: string
+          description: Codigo de Marca (por ejemplo, 001)
+        - name: model-code
+          in: query
+          schema:
+            type: string
+          description: Codigo de Modelo (por ejemplo, 001)
+        - name: version-code
+          in: query
+          schema:
+            type: string
+          description: Codigo de Versión/trim (por ejemplo, 01)
+        - name: year
+          in: query
+          schema:
+            type: integer
+            format: int32
+          description: Año del vehículo (por ejemplo, 2000)
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Resultado satisfactorio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehiclesResponse'
+              examples:
+                ejemplo:
+                  value:
+                    meta:
+                      page: 1
+                      limit: 500
+                      totalRecords: 1
+                      remainingRecords: 0
+                      remainingPages: 0
+                    data:
+                      - code: "001001012000"
+                        brand: "ACURA"
+                        model: "ILX"
+                        version: "STANDARD"
+                        year: 2000
+                        idma: 3400
+                        type: "AUTOMÓVIL"
+                        engine: "6"
+                        passengers: 4
+                        loadCapacity_: "N/A"
+                        loadCapacity: "1.34"
+        '400':
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                pageInvalido:
+                  value:
+                    errors:
+                      - code: "20003"
+                        message: "El parámetro \"page\" debe ser mayor o igual a 1."
+        '401':
+          description: No autorizado (token ausente o inválido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                noAutorizado:
+                  value:
+                    errors:
+                      - code: "40100"
+                        message: "Token inválido o ausente."
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                errorInterno:
+                  value:
+                    errors:
+                      - code: "50000"
+                        message: "Ha ocurrido un error inesperado."
+
+  /vehicles/news:
+    get:
+      tags: [Vehicles]
+      summary: Lista de vehículos nuevos
+      description: Consulta de vehículos adicionados recientemente a la base de datos IDMA.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Resultado satisfactorio
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleNewsResponse'
+              examples:
+                ejemplo:
+                  value:
+                    meta:
+                      page: 1
+                      limit: 500
+                      totalRecords: 1
+                      remainingRecords: 0
+                      remainingPages: 0
+                    data:
+                      - versionId: "27200101"
+                        brand: "AVATR"
+                        model: "11"
+                        version: "EV"
+                        type: "JEEPETA"
+                        engine: "N/A"
+                        passengers: 5
+                        loadCapacity_: "N/A"
+                        loadCapacity: "2.7"
+        '400':
+          description: Parámetros inválidos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autorizado (token ausente o inválido)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Error del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /brands:
+    get:
+      summary: Obtiene el listado de Marcas.
+      description: Retornar el listado de Marcas.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Respuesta exitosa con datos de la marca
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponse'
+
+  /brands/{brand-code}:
+    get:
+      summary: Obtiene los datos de la Marca.
+      description: Retornar los datos de la Marca.
+      security:
+        - OAuth2: [api.read]
+      parameters:
+        - name: brand-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código de la marca
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Respuesta exitosa con datos de la marca
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrandResponse'
+
+  /brands/{brand-code}/models:
+    get:
+      summary: Obtiene el listado de Modelos por el codigo de marca.
+      description: Retornar el listado de Modelos por el codigo de marca.
+      parameters:
+        - name: brand-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código de la marca
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Respuesta exitosa con datos de modelos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelResponse'
+
+  /brands/{brand-code}/models/{model-code}:
+    get:
+      summary: Obtiene el Modelo por el codigo de Marca y Modelo.
+      description: Retornar el Modelo por el codigo de Marca y Modelo.
+      parameters:
+        - name: brand-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código de la marca
+        - name: model-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código del modelo
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Respuesta exitosa con datos de modelos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelResponse'
+
+  /brands/{brand-code}/models/{model-code}/versions:
+    get:
+      summary: Obtiene el listado de Versiones por el codigo de Marca y Modelo.
+      description: Retornar el listado de Versiones por el codigo de Marca y Modelo.
+      parameters:
+        - name: brand-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código de la marca
+        - name: model-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código del modelo
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Respuesta exitosa con datos de versiones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponse'
+
+  /brands/{brand-code}/models/{model-code}/versions/{version-code}:
+    get:
+      summary: Obtiene la Versión por el codigo de Marca, Modelo y Versión.
+      description: Retornar la Versión por el codigo de Marca, Modelo y Versión.
+      parameters:
+        - name: brand-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código de la marca
+        - name: model-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código del modelo
+        - name: version-code
+          in: path
+          schema:
+            type: string
+          required: true
+          description: Código de la versión
+        - name: page
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            default: 1
+          description: Número de página (1-n)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 500
+            default: 100
+          description: Registros por página
+      responses:
+        '200':
+          description: Respuesta exitosa con datos de versiones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionResponse'
+
+components:
+  securitySchemes:
+    OAuth2:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://g5b63f5efcfed40-psdev.adb.us-ashburn-1.oraclecloudapps.com/ords/ps_dev/oauth/token
+          scopes:
+            api.read: Acceso de lectura a los recursos de la API
+
+  schemas:
+    Meta:
+      type: object
+      additionalProperties: false
+      properties:
+        page:
+          type: integer
+          format: int32
+          description: Página actual
+        limit:
+          type: integer
+          format: int32
+          description: Límite aplicado a la consulta
+        totalRecords:
+          type: integer
+          format: int32
+          description: Total de registros disponibles
+        remainingRecords:
+          type: integer
+          format: int32
+          description: Registros aún no devueltos
+        remainingPages:
+          type: integer
+          format: int32
+          description: Páginas aún no devueltas
+      required: [page, limit, totalRecords, remainingRecords, remainingPages]
+
+    Vehicle:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: Identificador del registro
+        brand:
+          type: string
+          description: Marca
+        model:
+          type: string
+          description: Modelo
+        version:
+          type: string
+          description: Versión/trim
+        year:
+          type: integer
+          format: int32
+          description: Año
+        idma:
+          type: number
+          description: Valor IDMA (unidades US)
+        type:
+          type: string
+          description: Tipo de vehículo
+        engine:
+          type: string
+          description: 'Cilindrada (texto, puede contener "N/A")'
+        passengers:
+          type: integer
+          format: int32
+          description: Número de pasajeros
+        loadCapacity_:
+          type: string
+          description: 'Campo textual (puede contener "N/A")'
+        loadCapacity:
+          type: string
+          description: Valor en toneladas en formato texto
+      required: [code, brand, model, version, year, idma, type, engine, passengers, loadCapacity_, loadCapacity]
+
+    VehicleNew:
+      type: object
+      additionalProperties: false
+      properties:
+        versionId:
+          type: string
+          description: Identificador compuesto de codrecord + brand
+        brand:
+          type: string
+          description: Marca
+        model:
+          type: string
+          description: Modelo
+        version:
+          type: string
+          description: Versión/trim
+        type:
+          type: string
+          description: Tipo de vehículo
+        engine:
+          type: string
+          description: 'Cilindrada (texto, puede contener "N/A")'
+        passengers:
+          type: integer
+          format: int32
+          description: Número de pasajeros
+        loadCapacity_:
+          type: string
+          description: 'Campo textual (puede contener "N/A")'
+        loadCapacity:
+          type: string
+          description: Valor en toneladas en formato texto
+      required: [versionId, brand, model, version, type, engine, passengers, loadCapacity_, loadCapacity]
+
+    VehiclesResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Vehicle'
+      required: [meta, data]
+
+    VehicleNewsResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        meta:
+          $ref: '#/components/schemas/Meta'
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleNew'
+      required: [meta, data]
+
+    BrandResponse:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+              example: 1
+            limit:
+              type: integer
+              example: 1
+            totalRecords:
+              type: integer
+              example: 275
+            remainingRecords:
+              type: integer
+              example: 274
+            remainingPages:
+              type: integer
+              example: 274
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: '001'
+              code:
+                type: string
+                example: '001'
+              brand:
+                type: string
+                example: ACURA
+
+    ModelResponse:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+              example: 1
+            limit:
+              type: integer
+              example: 1
+            totalRecords:
+              type: integer
+              example: 1
+            remainingRecords:
+              type: integer
+              example: 0
+            remainingPages:
+              type: integer
+              example: 0
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: 097001
+              code:
+                type: string
+                example: '001'
+              model:
+                type: string
+                example: ACCORD
+
+    VersionResponse:
+      type: object
+      properties:
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+              example: 1
+            limit:
+              type: integer
+              example: 1
+            totalRecords:
+              type: integer
+              example: 1
+            remainingRecords:
+              type: integer
+              example: 0
+            remainingPages:
+              type: integer
+              example: 0
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                example: 09701201
+              code:
+                type: string
+                example: '01'
+              version:
+                type: string
+                example: CITY
+
+    ErrorItem:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          description: Código de error específico de la API
+          example: "40000"
+        message:
+          type: string
+          description: Descripción del error
+          example: El parámetro no es valido.
+      required: [code, message]
+
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ErrorItem'
+      required: [errors]
+
+security:
+  - OAuth2: []
